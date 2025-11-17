@@ -1,0 +1,36 @@
+from django.shortcuts import get_object_or_404, redirect, render
+
+from employe.forms import EmployeForm
+from employe.models import Employe
+
+# Create your views here.
+
+
+def list_employes(request):
+    employes = Employe.objects.all()
+    return render(request, "employe/list.html", {"employes": employes})
+
+
+def ajouter_employe(request):
+    form = EmployeForm(request.POST or None)
+    if form.is_valid():
+        form.save()
+        return redirect("list_employes")
+    return render(request, "employe/formulaire.html", {"form": form})
+
+
+def modifier_employe(request, id):
+    employe = get_object_or_404(Employe, id=id)
+    form = EmployeForm(request.POST or None, instance=employe)
+    if form.is_valid():
+        form.save()
+        return redirect("list_employes")
+    return render(request, "employe/formulaire.html", {"form": form})
+
+
+def supprimer_employe(request, id):
+    employe = get_object_or_404(Employe, id=id)
+    if request.method == "POST":
+        employe.delete()
+        return redirect("list_employes")
+    return render(request, "employe/confirm_suppression.html", {"employe": employe})
